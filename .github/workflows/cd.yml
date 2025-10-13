@@ -30,6 +30,8 @@ jobs:
     env:
       DATABASE__URL: ${{ secrets.DATABASE_URL }}
     steps:
+      - name: check url
+        run: echo $DATABASE__URL
       - name: Checkout
         uses: actions/checkout@v4
       - name: Set up Python
