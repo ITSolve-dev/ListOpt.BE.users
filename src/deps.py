@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from config import config
 from jwt import (
     DecodeError,
     InvalidTokenError,
@@ -34,11 +35,18 @@ async def get_transaction() -> AsyncGenerator[AsyncSession]:
 TransactionDep = Annotated[AsyncSession, Depends(get_transaction)]
 
 
-async def get_enforcer(session: SessionDep) -> AsyncEnforcer:
+async def get_adapter(session: SessionDep) -> Adapter:
     adapter = Adapter(
-        "postgresql+asyncpg://postgres:postgres@localhost:5435/users",
+        config.DB_URL,
         db_session=session,
     )
+    return adapter
+
+
+AdapterDep = Annotated[Adapter, Depends(get_adapter)]
+
+
+async def get_enforcer(adapter: AdapterDep) -> AsyncEnforcer:
     enforcer = AsyncEnforcer("model.conf", adapter)
     await enforcer.load_policy()
     return enforcer

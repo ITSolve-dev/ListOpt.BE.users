@@ -12,7 +12,7 @@ from src.api.v1 import (
     users_router,
 )
 from src.db import Session
-from src.deps import get_enforcer
+from src.deps import get_adapter, get_enforcer
 
 logging.basicConfig(level=logging.INFO)
 
@@ -20,7 +20,9 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     async with Session() as session:
-        enforcer = await get_enforcer(session)
+        adapter = await get_adapter(session)
+        enforcer = await get_enforcer(adapter)
+        await adapter.create_table()
         await enforcer.load_policy()
     yield
 
