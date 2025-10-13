@@ -18,11 +18,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: ".python-version"
       - name: Install uv
         uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-          python-version-file: ".python-version"
+          python-version: 3.13.1
       - name: Install the project
         run: uv sync --locked --all-extras --dev
       - name: Lint
@@ -32,21 +36,39 @@ jobs:
   typing:
     runs-on: ubuntu-latest
     steps:
-      - name: Poetry install
-        uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/poetry-install@main
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
         with:
-          python: 3.13.1
+          python-version-file: ".python-version"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: 3.13.1
+      - name: Install the project
+        run: uv sync --locked --all-extras --dev
       - name: Type check
-        run: poetry run mypy
+        run: uv run mypy
   unit-tests:
     runs-on: ubuntu-latest
     steps:
-      - name: Poetry install
-        uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/poetry-install@main
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
         with:
-          python: 3.13.1
+          python-version-file: ".python-version"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: 3.13.1
+      - name: Install the project
+        run: uv sync --locked --all-extras --dev
       - name: Unit tests
-        run: poetry run pytest ./tests/unit --cov=catalog
+        run: uv run pytest ./tests/unit --cov=src
       - name: Coverage report
         uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/coverage@main
         with:
