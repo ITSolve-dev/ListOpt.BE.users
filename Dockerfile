@@ -1,33 +1,28 @@
-FROM python:3.13.1-slim AS builder
+FROM astral/uv:python3.13-alpine AS builder
+
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+ENV UV_PYTHON_DOWNLOADS=0
 
 WORKDIR /app
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project --no-dev
+COPY uv.lock pyproject.toml /app/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev
 
-ENV PYTHONFAULTHANDLER=1 \
-    PYTHONHASHSEED=random \
-    PYTHONUNBUFFERED=1
-
-RUN pip install --upgrade pip
-
-RUN pip install 'poetry==2.1.4'
-
-COPY poetry.lock pyproject.toml /app/
-
-RUN poetry config virtualenvs.in-project true \
-    && poetry install --without dev --no-root --no-ansi --no-interaction \
-    && pip cache purge \
-    && rm -rf ~/.cache/pypoetry/{cache,artifacts}
-
-
-FROM python:3.13.1-slim
-
-WORKDIR /app
-
-COPY --from=builder /app/.venv /app/.venv
-
-
-ENV PATH=/app/.venv/bin:$PATH
+FROM python:3.13-alpine AS runtime
 
 COPY . /app
+# Copy the application from the builder
+COPY --from=builder /app/.venv /app/.venv
+
+ENV PATH="/app/.venv/bin:$PATH"
+
+WORKDIR /app
+
 RUN mkdir -p /app/logs
 
 EXPOSE 8000
