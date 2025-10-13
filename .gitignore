@@ -1,0 +1,37 @@
+.idea/
+
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.env
+.ruff_cache/
+.env.test
+.env.prod
+
+### VisualStudioCode ###
+.vscode/**/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+**/.history
+
+
+# log files (but not folder 'logs')
+*.log
+*.log.zip
+logs/*
+
+# tests
+coverage.xml
+htmlcov/
+.coverage
+junit.xml
+lcov.info
+cov-report/
+coverage/
+
+# venv
+venv/
+.venv/

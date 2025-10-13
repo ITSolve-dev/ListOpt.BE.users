@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  checks: write
+  contents: write
+  issues: write
+  pull-requests: write
+  deployments: write
+
+jobs:
+  lint-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Poetry install
+        uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/poetry-install@main
+        with:
+          python: 3.13.1
+      - name: Lint
+        run: poetry run ruff check
+      - name: Formatting
+        run: poetry run ruff format --check
+  typing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Poetry install
+        uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/poetry-install@main
+        with:
+          python: 3.13.1
+      - name: Type check
+        run: poetry run mypy
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Poetry install
+        uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/poetry-install@main
+        with:
+          python: 3.13.1
+      - name: Unit tests
+        run: poetry run pytest ./tests/unit --cov=catalog
+      - name: Coverage report
+        uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/coverage@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  commits:
+    if: ${{ github.actor != 'dependabot[bot]' }}
+    uses: ITSolve-dev/BackOffice.GitHubActions/.github/workflows/commit-lint.yml@main
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Docker build
+        uses: ITSolve-dev/BackOffice.GitHubActions/.github/actions/check-docker-build@main
