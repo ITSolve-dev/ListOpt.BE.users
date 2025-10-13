@@ -37,7 +37,7 @@ TransactionDep = Annotated[AsyncSession, Depends(get_transaction)]
 
 async def get_adapter(session: SessionDep) -> Adapter:
     adapter = Adapter(
-        config.DB_URL,
+        config.DB_URL.unicode_string(),
         db_session=session,
     )
     return adapter
