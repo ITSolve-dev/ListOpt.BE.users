@@ -1,4 +1,10 @@
 repos:
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    # uv version.
+    rev: 0.9.2
+    hooks:
+      - id: uv-lock
+
   - repo: https://github.com/jendrikseipp/vulture
     rev: "v2.3" # or any later Vulture version
     hooks:
