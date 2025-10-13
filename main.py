@@ -21,8 +21,8 @@ logging.basicConfig(level=logging.INFO)
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     async with Session() as session:
         adapter = await get_adapter(session)
-        enforcer = await get_enforcer(adapter)
         await adapter.create_table()
+        enforcer = await get_enforcer(adapter)
         await enforcer.load_policy()
     yield
 
