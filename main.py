@@ -19,20 +19,23 @@ logging.basicConfig(level=logging.INFO)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-    async with Session() as session:
-        adapter = await get_adapter(session)
-        await adapter.create_table()
-        enforcer = await get_enforcer(adapter)
-        await enforcer.load_policy()
+    try:
+        async with Session() as session:
+            adapter = await get_adapter(session)
+            await adapter.create_table()
+            enforcer = await get_enforcer(adapter)
+            await enforcer.load_policy()
+    except Exception as e:
+        logging.warning(f"Error loading policies: {e}")
     yield
 
 
 app = FastAPI(lifespan=lifespan, root_path="/api", root_path_in_servers=True)
 
-app.include_router(auth_router)
-app.include_router(users_router)
-app.include_router(companies_router)
-app.include_router(permissions_router)
+app.include_router(auth_router, prefix="/v1")
+app.include_router(users_router, prefix="/v1")
+app.include_router(companies_router, prefix="/v1")
+app.include_router(permissions_router, prefix="/v1")
 
 
 @app.exception_handler(HTTPException)
