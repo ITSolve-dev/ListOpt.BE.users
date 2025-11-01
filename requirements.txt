@@ -36,7 +36,7 @@ pathspec==0.12.1
 platformdirs==4.5.0
 pre-commit==4.3.0
 pycasbin==2.3.0
-pydantic==2.12.0
+pydantic==2.12.3
 pydantic-core==2.41.1
 pydantic-settings==2.11.0
 pygments==2.19.2
